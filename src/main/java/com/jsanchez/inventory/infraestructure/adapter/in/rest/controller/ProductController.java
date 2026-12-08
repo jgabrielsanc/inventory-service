@@ -2,9 +2,11 @@ package com.jsanchez.inventory.infraestructure.adapter.in.rest.controller;
 
 import com.jsanchez.inventory.application.port.in.CreateProductUseCase;
 import com.jsanchez.inventory.application.port.in.GetProductUseCase;
+import com.jsanchez.inventory.application.port.in.UpdateProductUseCase;
 import com.jsanchez.inventory.domain.model.Product;
 import com.jsanchez.inventory.infraestructure.adapter.in.rest.dto.CreateProductRequest;
 import com.jsanchez.inventory.infraestructure.adapter.in.rest.dto.ProductResponse;
+import com.jsanchez.inventory.infraestructure.adapter.in.rest.dto.UpdateProductRequest;
 import com.jsanchez.inventory.infraestructure.adapter.in.rest.mapper.ProductRestMapper;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -26,16 +28,21 @@ public class ProductController {
 
     private final CreateProductUseCase createProductUseCase;
     private final GetProductUseCase getProductUseCase;
+    private final UpdateProductUseCase updateProductUseCase;
 
     /**
      * Constructs a {@code ProductController} with the required use cases.
      *
      * @param createProductUseCase use case for creating products
      * @param getProductUseCase    use case for retrieving products
+     * @param updateProductUseCase use case for updating products
      */
-    public ProductController(CreateProductUseCase createProductUseCase, GetProductUseCase getProductUseCase) {
+    public ProductController(CreateProductUseCase createProductUseCase,
+                             GetProductUseCase getProductUseCase,
+                             UpdateProductUseCase updateProductUseCase) {
         this.createProductUseCase = createProductUseCase;
         this.getProductUseCase = getProductUseCase;
+        this.updateProductUseCase = updateProductUseCase;
     }
 
     /**
@@ -61,5 +68,19 @@ public class ProductController {
     public ResponseEntity<ProductResponse> getProduct(@PathVariable(value = "id") UUID id) {
         Product product = getProductUseCase.getProduct(id);
         return ResponseEntity.ok(ProductRestMapper.toResponse(product));
+    }
+
+    /**
+     * Updates an existing product's name and quantity.
+     *
+     * @param id      the UUID of the product to update
+     * @param request the request body containing the updated product data
+     * @return a {@link ResponseEntity} containing the {@link ProductResponse} of the updated product
+     */
+    @PutMapping("/{id}")
+    public ResponseEntity<ProductResponse> updateProduct(@PathVariable UUID id,
+                                                         @RequestBody UpdateProductRequest request) {
+        Product updated = updateProductUseCase.updateProduct(id, ProductRestMapper.toDomain(request));
+        return ResponseEntity.ok(ProductRestMapper.toResponse(updated));
     }
 }
